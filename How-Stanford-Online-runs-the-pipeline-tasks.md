@@ -16,8 +16,18 @@ Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.m
 
 ### Setup the analytics report, API application and dashboard application MySQL databases.
 
-It's pretty much standard RDS, but make sure your RDS security groups for the reports database (written to by the code in edx-analytics-pipeline and read by the code in edx-analytics-data-api) allow access by all the master and slave cluster machines (there are Security Groups associated with EMR-Master and EMR-Slave that were created for us when we launched an EMR cluster), and all the data api servers.  The data API and dashboard (edx-analytics-dashboard) django apps also need databases to function, and we just use the same DB server for these 3 databases.
+It's pretty much standard RDS, but make sure your RDS security groups for the reports database (written to by the code in `edx-analytics-pipeline` and read by the code in `edx-analytics-data-api`) allow access by all the master and slave cluster machines (there are Security Groups associated with EMR-Master and EMR-Slave that were created for us when we launched an EMR cluster), and all the data api servers.  The data API and dashboard (`edx-analytics-dashboard`) django apps also need databases to function, and we just use the same DB server for these 3 databases.
 
 ### Setup the tasks scheduler
 
-The reports db is filled periodically by the luigi tasks, so a scheduler is needed.  We set up a Jenkins box because it provides a nice interface to allows us to schedule jobs periodically (and to view the console output) but also run them on demand.  We did a vanilla `sudo apt-get install jenkins` on a Ubuntu server.  However, the edx-analytics-pipeline needs to be checked out and installed on this jenkins box, because the executable python script `remote-task` supplied by the install is what kicks off the luigi tasks on the EMR cluster.
+The reports db is filled periodically by the luigi tasks, so a scheduler is needed.  We set up a Jenkins box because it provides a nice interface to allows us to schedule jobs periodically (and to view the console output) but also run them on demand.  We did a vanilla `sudo apt-get install jenkins` on a Ubuntu server.  However, the `edx-analytics-pipeline` needs to be checked out and installed on this jenkins box, because the executable python script `remote-task` supplied by the install is what kicks off the luigi tasks on the EMR cluster.  See the specific article for details.
+
+### Setup tasks themselves, and provide all the parameters and the sundry things needed by tasks
+
+Task parameters can be supplied in 3 ways, on the command line of the `remote-task` command, or via an `overrides.cfg` file that lives on the file system of scheduler Jenkins box and pointed to by a command line parameter to `remote-task` (This is what Stanford does currently), or in a `override.cfg` kept in another repo, with the repo location being supplied by yet another command-line parameter to `remote-task`.
+
+Sundry things are mainly kept in S3, like mysql credentials files for the reports database or `.jar` libraries needed by various tasks.  See the specific article for details.
+
+### Setup the API app servers (from repo: https://github.com/edx/edx-analytics-data-api)
+
+Once you're able to launch tasks and have them run to completion and confirm there's data in your reports mysql DB, you need to setup the data-api application servers to serve that data over a REST API.  There are ansible roles available in the edx configuration repo (https://github.com/edx/configuration/tree/master/playbooks/roles/analytics-api)
