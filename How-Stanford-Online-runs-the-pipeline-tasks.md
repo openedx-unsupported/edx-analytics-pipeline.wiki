@@ -12,7 +12,7 @@ Our data VPC also has a peering connection to our prod VPC, so that the EMR clus
 
 ### Launch a ElasticMapReduce (EMR) Cluster.
 
-Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.medium core node) and sizes up/down the number of task instances with each task run.  See the specific article for more details.
+Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.medium core node) and sizes up/down the number of task instances with each task run.  This is somewhat different than edx.org, which provisions a new EMR clusters (see https://github.com/edx/edx-analytics-configuration/blob/master/automation/run-automated-task.sh) with every task run.  See the specific article for more details.
 
 ### Setup the analytics report, API application and dashboard application MySQL databases.
 
@@ -20,4 +20,4 @@ It's pretty much standard RDS, but make sure your RDS security groups for the re
 
 ### Setup the tasks scheduler
 
-The reports db is filled periodically by the luigi tasks, so a scheduler is needed.  We set up a Jenkins box because it provides a nice interface to allows us to schedule jobs periodically (and to view the console output) but also run them on demand.  We did a vanilla `sudo apt-get install jenkins` on a Ubuntu server.  However, the analytics 
+The reports db is filled periodically by the luigi tasks, so a scheduler is needed.  We set up a Jenkins box because it provides a nice interface to allows us to schedule jobs periodically (and to view the console output) but also run them on demand.  We did a vanilla `sudo apt-get install jenkins` on a Ubuntu server.  However, the edx-analytics-pipeline needs to be checked out and installed on this jenkins box, because the executable python script `remote-task` supplied by the install is what kicks off the luigi tasks on the EMR cluster.
