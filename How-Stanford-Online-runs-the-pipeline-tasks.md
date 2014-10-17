@@ -32,8 +32,14 @@ Sundry things are mainly kept in S3, like mysql credentials files for the report
 
 ### Setup the API app servers (from repo: https://github.com/edx/edx-analytics-data-api)
 
-Once you're able to launch tasks and have them run to completion and confirm there's data in your reports mysql DB, you need to setup the data-api application servers to serve that data over a REST API.  There are ansible roles available in the edx configuration repo (https://github.com/edx/configuration/tree/master/playbooks/roles/analytics-api) for this, and even a playbook that runs this role (ours is at https://github.com/Stanford-Online/configuration/blob/master/playbooks/edx-west/data-api.yml) so you don't need to do much except to edit the vars files used by the playbook.
+Once you're able to launch tasks and have them run to completion and confirm there's data in your reports mysql DB, you need to setup the data-api application servers to serve that data, from the reports MySQL db, over a REST API.  There are ansible roles available in the edx configuration repo (https://github.com/edx/configuration/tree/master/playbooks/roles/analytics-api) for this, and even a playbook that runs this role (ours is at https://github.com/Stanford-Online/configuration/blob/master/playbooks/edx-west/data-api.yml) so you don't need to do much except to edit the vars files used by the playbook.
 
+The data api app has a self-documenting front page (https://<api_server_hostname_here>/docs/) that you can use to test that the data is being correct served.
+ 
 ### Setup the Insights app servers (from repo https://github.com/edx/edx-analytics-dashboard)
+
+Once you confirm that the data API is serving up data over REST, you can set up the insights (dashboard) app which is responsible for the UX / presentation of the analytics data. need to setup the data-api application servers to serve that data over a REST API.  This app does not directly interact with the reports database, but rather it makes REST calls to the data API and interprets/displays the JSON retunred.
+
+There are ansible roles available in the edx configuration repo (https://github.com/edx/configuration/tree/master/playbooks/roles/analytics-insights) for this, and even a playbook that runs this role (ours is at https://github.com/Stanford-Online/configuration/blob/master/playbooks/edx-west/data-insights.yml) so you don't need to do much except to edit the vars files used by the playbook.  See the specific article for details.
 
 ### Configure the OpenID Connect (OAuth2) parameters between insights and edx-platform
