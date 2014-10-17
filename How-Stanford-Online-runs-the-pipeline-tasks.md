@@ -10,6 +10,8 @@ Stanford is running an entire AWS VPC devoted to analytics, which hosts:
 
 Our data VPC also has a peering connection to our prod VPC, so that the EMR cluster machines can get access to our production RDS read-replica, needed for some of the analytics tasks.
 
+Note that none of this is necessary.  Everything will work fine as long as you can set up a cluster, the app machines, and the databases, and they can all connect to each other as needed.
+
 ### Launch a ElasticMapReduce (EMR) Cluster.
 
 Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.medium core node) and sizes up/down the number of task instances with each task run.  This is somewhat different than edx.org, which provisions a new EMR clusters (see https://github.com/edx/edx-analytics-configuration/blob/master/automation/run-automated-task.sh) with every task run.  See the specific article for more details.
