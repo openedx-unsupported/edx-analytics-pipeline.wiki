@@ -72,7 +72,7 @@ SQOOP_RELEASE_FILENAME=$SQOOP_RELEASE.tar.gz
 SQOOP_HOME=/usr/lib/sqoop
 SQOOP_LIB=$SQOOP_HOME/lib
 
-MYSQL_CONNECTOR_RELEASE=mysql-connector-java-5.1.31
+MYSQL_CONNECTOR_RELEASE=mysql-connector-java-5.1.29
 MYSQL_CONNECTOR_FILENAME=$MYSQL_CONNECTOR_RELEASE.tar.gz
 MYSQL_CONNECTOR_S3_URL=$BASE_PATH/$MYSQL_CONNECTOR_FILENAME
 
@@ -86,7 +86,7 @@ cp $MYSQL_CONNECTOR_RELEASE/$MYSQL_CONNECTOR_RELEASE-bin.jar $SQOOP_LIB/
 sudo ln -s /usr/lib/sqoop/bin/sqoop /usr/bin/sqoop
 ```
 
-The argument of the install sqoop action is simply the location of an s3 "folder" containing the file `mysql-connector-java-5.1.31.tar.gz`.
+The argument of the install sqoop action is simply the location of an s3 "folder" containing the file `mysql-connector-java-5.1.29.tar.gz`.
 
 ### Machine size and important note
 
