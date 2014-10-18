@@ -12,9 +12,9 @@ Our data VPC also has a peering connection to our prod VPC, so that the EMR clus
 
 Note that none of this is necessary.  Everything will work fine as long as you can set up a cluster, the app machines, and the databases, and they can all connect to each other as needed.
 
-###
+### Upload your tracking logs somewhere (like S3) accessible to the Hadoop cluster you will create.  
 
-Put your tracking logs somewhere accessible to the Hadoop cluster you will create.  Tracking logs, in recent release of edx-platform, are typically located on the app server at `/edx/var/log/tracking/tracking.log-+%Y%m%d-%s`.  At Stanford (and edX), these tracking logs, from all our app servers get synced up to a single bucket in S3.  (Stanford uses rsync).  Whether it's pushed by the app servers or periodically synched by some other process, make sure there are no duplicate or missing tracking log files in this bucket, as that will affect the statistical calculations.
+Tracking logs, in recent release of edx-platform, are typically located on the app server at `/edx/var/log/tracking/tracking.log-+%Y%m%d-%s`.  At Stanford (and edX), these tracking logs, from all our app servers get synced up to a single bucket in S3.  (Stanford uses rsync).  Whether it's pushed by the app servers or periodically synched by some other process, make sure there are no duplicate or missing tracking log files in this bucket, as that will affect the statistical calculations.
 
 ### Launch a ElasticMapReduce (EMR) Hadoop Cluster.
 
