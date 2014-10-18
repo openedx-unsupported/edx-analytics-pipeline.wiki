@@ -88,4 +88,4 @@ and the argument of that action is simply the location of an s3 "folder" contain
 
 ### Machine size and important note
 
-We find that running with a cluster of m1.medium machines does an adequate job of completing the jobs at a sensible cost.  Also, note that we are creating 1 each of *Master*, *Core*, and *Task* nodes.  We found it important to specify 1 *Task* node when creating the cluster, as this allows you to later size down the number of task instances to 0 but also size it back up as desired.  We had some trouble sizing up the number of task instances in clusters launched without them to start.
+We find that running with a cluster of m1.medium machines does an adequate job of completing the jobs at a sensible cost.  Also, note that we are creating 1 each of **Master**, **Core**, and **Task** nodes.  We found it important to specify 1 **Task** node when creating the cluster, as this allows you to later size down the number of task instances to 0 but also size it back up as desired.  We had some trouble sizing up the number of task instances in clusters launched without them to start.
