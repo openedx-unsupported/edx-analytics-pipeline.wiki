@@ -7,4 +7,4 @@ Since none of this is that secret, I'll just post screenshots of how we configur
 ![EMR Console Part 1](https://s3-us-west-1.amazonaws.com/stanford-openedx-public/Screen+Shot+2014-10-17+at+8.44.56+PM.png)
 
 
-
+![EMR Console Part 2](https://s3-us-west-1.amazonaws.com/stanford-openedx-public/Screen+Shot+2014-10-17+at+8.45.31+PM.png)
