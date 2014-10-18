@@ -18,7 +18,9 @@ Tracking logs, in recent release of edx-platform, are typically located on the a
 
 ### Launch a ElasticMapReduce (EMR) Hadoop Cluster.
 
-Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.medium core node) and sizes up/down the number of task instances with each task run.  This is somewhat different than edx.org, which provisions a new EMR clusters (see https://github.com/edx/edx-analytics-configuration/blob/master/automation/run-automated-task.sh) with every task run.  See the [specific article on creating an EMR cluster](https://github.com/edx/edx-analytics-pipeline/wiki/Launching-the-Elastic-MapReduce-(EMR)-cluster-via-the-user-interface) for more details.
+Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.medium core node) and sizes up/down the number of task instances with each task run.  [The article on creating an EMR cluster](https://github.com/edx/edx-analytics-pipeline/wiki/Launching-the-Elastic-MapReduce-(EMR)-cluster-via-the-user-interface) has more details.
+
+Note that this is somewhat different than edx.org, which, with every task run, provisions a new EMR clusters using a [custom ansible module](https://github.com/edx/edx-analytics-configuration/tree/master/batch) driven by a [shell script](https://github.com/edx/edx-analytics-configuration/blob/master/automation/run-automated-task.sh).  Consult the [edx-analytics-configuration repo](https://github.com/edx/edx-analytics-configuration) if you are interested in this workflow.
 
 ### Setup the analytics report, API application and dashboard application MySQL databases.
 
@@ -51,4 +53,3 @@ There are ansible roles available in the edx configuration repo (https://github.
 The insights app relies on the edx-platform instance for its authentication / authorization to create a more integrated user experience.  In particular, when a user visits the insights app, the app uses the OpenID Connect protocol to seamlessly create an insights account that's linked with the users' edx-platform account.  The users' course staff privileges are also propagated from edx-platform to insights, so that users only see analytics data for courses in which they have staff privileges.
 
 This means that some configuration is required in edx-platform to add insights as an OpenID Connect client, and that configuration needs to be in synch with configuration in the insights app.  See the specific article for details.
-
