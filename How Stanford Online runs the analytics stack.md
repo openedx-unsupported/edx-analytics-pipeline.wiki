@@ -18,7 +18,7 @@ Tracking logs, in recent release of edx-platform, are typically located on the a
 
 ### Launch a ElasticMapReduce (EMR) Hadoop Cluster.
 
-Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.medium core node) and sizes up/down the number of task instances with each task run.  This is somewhat different than edx.org, which provisions a new EMR clusters (see https://github.com/edx/edx-analytics-configuration/blob/master/automation/run-automated-task.sh) with every task run.  See the specific article for more details.
+Stanford keeps a long running cluster around (1 m3.medium master node and 1 m3.medium core node) and sizes up/down the number of task instances with each task run.  This is somewhat different than edx.org, which provisions a new EMR clusters (see https://github.com/edx/edx-analytics-configuration/blob/master/automation/run-automated-task.sh) with every task run.  See the [specific article on creating an EMR cluster](https://github.com/edx/edx-analytics-pipeline/wiki/Launching-the-Elastic-MapReduce-(EMR)-cluster-via-the-user-interface) for more details.
 
 ### Setup the analytics report, API application and dashboard application MySQL databases.
 
