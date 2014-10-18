@@ -56,8 +56,9 @@ Some of the tasks run by the analytics pipeline use [Apache Sqoop](http://sqoop.
 
 WRT the the "Custom Action" that installs Sqoop, 
 
-The contents of `s3://.../install-sqoop` is simply
+The contents of `s3://.../install-sqoop` is available in the [edx-analytics-configuration repo](https://github.com/edx/edx-analytics-configuration/blob/master/batch/bootstrap/install-sqoop).
 
+The current edition as of this writing is:
 ```bash
 #!/bin/bash
 
@@ -84,7 +85,8 @@ mkdir -p $SQOOP_LIB
 cp $MYSQL_CONNECTOR_RELEASE/$MYSQL_CONNECTOR_RELEASE-bin.jar $SQOOP_LIB/
 sudo ln -s /usr/lib/sqoop/bin/sqoop /usr/bin/sqoop
 ```
-and the argument of that action is simply the location of an s3 "folder" containing the file `mysql-connector-java-5.1.31.tar.gz`
+
+The argument of the install sqoop action is simply the location of an s3 "folder" containing the file `mysql-connector-java-5.1.31.tar.gz`.
 
 ### Machine size and important note
 
