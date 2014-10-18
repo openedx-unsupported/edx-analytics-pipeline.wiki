@@ -46,9 +46,15 @@ For easy of copy-paste
 }
 ```
 
+### Configure Hadoop
+
+The `mapred.max.map.failures.percent=10` configuration for Hadoop says that 10% of map jobs are allowed to fail, before the map-reduce job itself is considered failing.  That's probably a bit too lenient, so feel free to tune that.  The other arguments are there, I believe, to control memory leaks from the Hadoop task tracker web page.
+
 ### Installing Sqoop
 
 Some of the tasks run by the analytics pipeline use [Apache Sqoop](http://sqoop.apache.org/) to import data from the edx-platform MySQL database into flat files (tab separated text files, I believe) on S3, so that the data can cross-referenced with logfile data.  So, Apache Sqoop needs to be installed on the Hadoop Cluster.
+
+WRT the the "Custom Action" that installs Sqoop, 
 
 The contents of `s3://.../install-sqoop` is simply
 
@@ -78,5 +84,4 @@ mkdir -p $SQOOP_LIB
 cp $MYSQL_CONNECTOR_RELEASE/$MYSQL_CONNECTOR_RELEASE-bin.jar $SQOOP_LIB/
 sudo ln -s /usr/lib/sqoop/bin/sqoop /usr/bin/sqoop
 ```
-
-and the argument is simply the location of an s3 "folder" containing the file `mysql-connector-java-5.1.31.tar.gz`
+and the argument of that action is simply the location of an s3 "folder" containing the file `mysql-connector-java-5.1.31.tar.gz`
