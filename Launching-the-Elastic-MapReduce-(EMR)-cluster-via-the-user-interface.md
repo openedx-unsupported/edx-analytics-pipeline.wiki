@@ -1,0 +1,10 @@
+At Stanford we chose to launch a long-running EMR Hadoop cluster that we size up and size down as needed.  Note that edX launches fresh clusters for every run, using the custom ansible module found in the [Analytics configuration(https://github.com/edx/edx-analytics-configuration) repo.
+
+Launching the cluster can be done via the AWS Web interface (Console), under the ElasticMapReduce service.
+
+Since none of this is that secret, I'll just post screenshots of how we configure our cluster from the web console:
+
+![EMR Console Part 1](https://s3-us-west-1.amazonaws.com/stanford-openedx-public/Screen+Shot+2014-10-17+at+8.44.56+PM.png)
+
+
+
