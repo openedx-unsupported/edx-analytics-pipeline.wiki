@@ -19,8 +19,9 @@ Since none of this is that secret, I'll just post screenshots of how we configur
 
 You may have noticed the "emr" EC2 Instance Profile that cluster instances are launched with.  This is configured within the IAM service.
 
-![Creating EC2 Instance Profile "emr"]()
+![Creating EC2 Instance Profile "emr"](https://s3-us-west-1.amazonaws.com/stanford-openedx-public/Screen+Shot+2014-10-17+at+9.05.30+PM.png)
 
+For easy of copy-paste
 ```
 {
   "Statement": [
@@ -44,3 +45,38 @@ You may have noticed the "emr" EC2 Instance Profile that cluster instances are l
 ]
 }
 ```
+
+### Installing Sqoop
+
+Some of the tasks run by the analytics pipeline use [Apache Sqoop](http://sqoop.apache.org/) to import data from the edx-platform MySQL database into flat files (tab separated text files, I believe) on S3, so that the data can cross-referenced with logfile data.  So, Apache Sqoop needs to be installed on the Hadoop Cluster.
+
+The contents of `s3://.../install-sqoop` is simply
+
+```bash
+#!/bin/bash
+
+APACHE_MIRROR=www.carfab.com
+HADOOP_VERSION=1.0.0
+BASE_PATH=$1
+
+SQOOP_VERSION=1.4.5
+SQOOP_RELEASE=sqoop-$SQOOP_VERSION.bin__hadoop-$HADOOP_VERSION
+SQOOP_RELEASE_FILENAME=$SQOOP_RELEASE.tar.gz
+SQOOP_HOME=/usr/lib/sqoop
+SQOOP_LIB=$SQOOP_HOME/lib
+
+MYSQL_CONNECTOR_RELEASE=mysql-connector-java-5.1.31
+MYSQL_CONNECTOR_FILENAME=$MYSQL_CONNECTOR_RELEASE.tar.gz
+MYSQL_CONNECTOR_S3_URL=$BASE_PATH/$MYSQL_CONNECTOR_FILENAME
+
+wget http://$APACHE_MIRROR/apachesoftware/sqoop/$SQOOP_VERSION/$SQOOP_RELEASE_FILENAME
+tar -xzf $SQOOP_RELEASE_FILENAME
+sudo mv $SQOOP_RELEASE $SQOOP_HOME
+hadoop dfs -get $MYSQL_CONNECTOR_S3_URL ./$MYSQL_CONNECTOR_FILENAME
+tar -xzf $MYSQL_CONNECTOR_FILENAME
+mkdir -p $SQOOP_LIB
+cp $MYSQL_CONNECTOR_RELEASE/$MYSQL_CONNECTOR_RELEASE-bin.jar $SQOOP_LIB/
+sudo ln -s /usr/lib/sqoop/bin/sqoop /usr/bin/sqoop
+```
+
+and the argument is simply the location of an s3 "folder" containing the file `mysql-connector-java-5.1.31.tar.gz`
