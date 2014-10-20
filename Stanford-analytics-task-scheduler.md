@@ -13,7 +13,7 @@ The tasks themselves are basically shell scripts that wrap the "remote-task" com
 
 ### Installing the edx-analytics-pipeline repo on Jenkins
 
-The edx-analytics-pipeline contains both the luigi task code that run on the hadoop cluster, _and_ the distribution code (using ansible) that installs the task code on the cluster machines.  (The self-replication kind of reminds me of a virus =).  That's obviously a joke!  The code is the furthest thing from harmful!)
+The edx-analytics-pipeline contains both the luigi task code that run on the hadoop cluster, _and_ the distribution code (using ansible) that installs the task code on the cluster machines.  (Self-replicating code!)
 
 So, all one needs to do to bootstrap the repo is to install it on the Jenkins box.  I decided to do this by hand at Stanford, with something like the following set of commands on the Jenkins box:
 
