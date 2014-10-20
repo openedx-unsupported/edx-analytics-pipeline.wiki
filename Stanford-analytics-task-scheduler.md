@@ -56,8 +56,10 @@ export PYTHONUNBUFFERED=1
 . $(/var/lib/jenkins/.rvm/bin/rvm 1.8.7-p374 do rvm env --path)
 
 # size-up task cluster
-/var/lib/jenkins/elastic-mapreduce-cli/elastic-mapreduce --jobflow $JOB_FLOW_ID \
-  --modify-instance-group $TASK_GROUP_ID --instance-count $NUM_TASK_INSTANCES
+/var/lib/jenkins/elastic-mapreduce-cli/elastic-mapreduce \ 
+  --jobflow $JOB_FLOW_ID \
+  --modify-instance-group $TASK_GROUP_ID \
+  --instance-count $NUM_TASK_INSTANCES
 
 # remove intermediate artifacts so luigi runs
 /edx/app/edx-analytics-pipeline/venv/bin/pip install awscli
@@ -70,11 +72,18 @@ eval `/usr/bin/ssh-agent -s`
 
 remote-task AnswerDistributionToMySQLTaskWorkflow \
   --job-flow-id $JOB_FLOW_ID \
-  --log-path $WORKSPACE/build0/ --wait \
-  --branch $BRANCH --remote-name jenkins --local-scheduler --src $src --dest $dest \
-  --include '*tracking.log-2014*' --name $TASK_NAME \
-  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop \
-  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
+  --log-path $WORKSPACE/build0/ \
+  --wait \
+  --branch $BRANCH \ 
+  --remote-name jenkins \ 
+  --local-scheduler \ 
+  --src $src --dest $dest \
+  --include '*tracking.log-2014*' \
+  --name $TASK_NAME \
+  --n-reduce-tasks $NUM_REDUCE_TASKS \
+  --user hadoop \
+  --manifest $MANIFEST_FILE \
+  --base-input-format "oddjob.ManifestTextInputFormat" \
   --lib-jar "s3://<some bucket of yours>/oddjob-1.0.1-standalone-modified.jar" \
   --credentials $MYSQL_CREDS \
   --override-config /edx/app/edx-analytics-pipeline/edx-analytics-pipeline/override.cfg
@@ -93,12 +102,20 @@ cat $WORKSPACE/build0/edx_analytics.log || true
 
 remote-task AnswerDistributionOneFilePerCourseTask \
   --job-flow-id $JOB_FLOW_ID \
-  --log-path $WORKSPACE/build1/ --wait \
-  --branch $BRANCH --remote-name jenkins --local-scheduler --src $src --dest $dest \
-  --include '*tracking.log-2014*' --name $TASK_NAME \
+  --log-path $WORKSPACE/build1/ \
+  --wait \
+  --branch $BRANCH \
+  --remote-name jenkins \
+  --local-scheduler \
+  --src $src \
+  --dest $dest \
+  --include '*tracking.log-2014*' \
+  --name $TASK_NAME \
   --output-root $OUTPUT_ROOT \
-  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop  \
-  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
+  --n-reduce-tasks $NUM_REDUCE_TASKS \ 
+  --user hadoop  \
+  --manifest $MANIFEST_FILE \
+  --base-input-format "oddjob.ManifestTextInputFormat" \
   --lib-jar "s3://<some bucket of yours>/oddjob-1.0.1-standalone-modified.jar" \
   --override-config /edx/app/edx-analytics-pipeline/edx-analytics-pipeline/override.cfg
 
@@ -106,8 +123,10 @@ remote-task AnswerDistributionOneFilePerCourseTask \
 /usr/bin/ssh-agent -k
 
 # size-down task cluster
-/var/lib/jenkins/elastic-mapreduce-cli/elastic-mapreduce --jobflow $JOB_FLOW_ID \
-  --modify-instance-group $TASK_GROUP_ID --instance-count 0
+/var/lib/jenkins/elastic-mapreduce-cli/elastic-mapreduce \
+  --jobflow $JOB_FLOW_ID \
+  --modify-instance-group $TASK_GROUP_ID \
+  --instance-count 0
 
 
 echo '====== Luigi Output AnswerDistributionOneFilePerCourseTask ======='
