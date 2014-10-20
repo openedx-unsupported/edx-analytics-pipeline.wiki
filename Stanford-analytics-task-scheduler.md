@@ -47,15 +47,15 @@ This one is run daily.  I'll just reflect the shell we use and make comment rega
 
 ### Parameters
 
-* JOB_FLOW_ID: Job Flow Id for remote-task from EMR	
-* TASK_GROUP_ID: group identifier for the EMR Task instances.  You can get this value from the emr command line tool
-* NUM_TASK_INSTANCES: Number of m1.medium task instances to use	
-* BRANCH: analytics tasks branch (default: origin/release)
-* TASK_NAME: name of this task run (default: daily)
-* OUTPUT_ROOT: The s3 bucket path where the answer dist csvs end up (which should be the same place that the edx-platform grade reports are configured to be stored, as well)
-* NUM_REDUCE_TASKS: Should be about NUM_TASK_INSTANCES+1	
-* MANIFEST_FILE: Manifest file (list of files included). Used to overcome hadoop limitation on number of files passed on command line.	
-* MYSQL_CREDS: s3 location for mysql creds for prod-data RDS MySQL
+* **JOB_FLOW_ID**: Job Flow Id for remote-task from EMR	
+* **TASK_GROUP_ID**: group identifier for the EMR Task instances.  You can get this value from the emr command line tool
+* **NUM_TASK_INSTANCES**: Number of m1.medium task instances to use	
+* **BRANCH**: analytics tasks branch (default: origin/release)
+* **TASK_NAME**: name of this task run (default: daily)
+* **OUTPUT_ROOT**: The s3 bucket path where the answer dist csvs end up (which should be the same place that the edx-platform grade reports are configured to be stored, as well)
+* **NUM_REDUCE_TASKS**: Should be about NUM_TASK_INSTANCES+1	
+* **MANIFEST_FILE**: Manifest file (a location to store the generated list of tracking log files to be included). Used to overcome hadoop limitation on number of files passed on command line.	
+* **MYSQL_CREDS**: s3 location for mysql creds for prod-data RDS MySQL
 
 ### Script
 ```sh
