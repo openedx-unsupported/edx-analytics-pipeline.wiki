@@ -28,6 +28,7 @@ virtualenv venv
 git checkout https://github.com/edx/edx-analytics-pipeline.git
 cd edx-analytics-pipeline
 make install
+launch-task # This is just to test that make install worked.  It should error but print out a bunch of task names.
 ```
 
 ### Adding Tasks
@@ -36,5 +37,72 @@ We currently run 4 periodic tasks for Stanford, covering the answer distribution
 Each task is created with "New Task" -> "Freestyle Project"
 
 ### Answer Distribution Task:
-This one is run daily.  I'll just reflect the 
+This one is run daily.  I'll just reflect the shell we use and make comment regarding it:
+
+```sh
+now=$(date +%s)
+src=s3://<your bucket>/tracking/
+dest=s3://<your bucket>/intermediate/answer_dist/$now
+export PYTHONUNBUFFERED=1
+
+. /edx/app/edx-analytics-pipeline/venv/bin/activate
+
+# Activate the correct ruby
+. $(/var/lib/jenkins/.rvm/bin/rvm 1.8.7-p374 do rvm env --path)
+
+# size-up task cluster
+/var/lib/jenkins/elastic-mapreduce-cli/elastic-mapreduce --jobflow $JOB_FLOW_ID \
+  --modify-instance-group $TASK_GROUP_ID --instance-count $NUM_TASK_INSTANCES
+
+# remove intermediate artifacts so luigi runs
+/edx/app/edx-analytics-pipeline/venv/bin/pip install awscli
+aws s3 rm --recursive $dest || true
+aws s3 rm $MANIFEST_FILE || true
+
+# add ssh credentials to checkout private repo
+eval `/usr/bin/ssh-agent -s`
+/usr/bin/ssh-add /var/lib/jenkins/.ssh/id_rsa
+
+remote-task AnswerDistributionToMySQLTaskWorkflow --job-flow-id $JOB_FLOW_ID --log-path $WORKSPACE/build0/ --wait \
+  --branch $BRANCH --remote-name jenkins --local-scheduler --src $src --dest $dest \
+  --include '*tracking.log-2014*' --name $TASK_NAME \
+  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
+  --lib-jar "s3://<some bucket of yours>/oddjob-1.0.1-standalone-modified.jar" \
+  --credentials $MYSQL_CREDS --override-config /edx/app/edx-analytics-pipeline/edx-analytics-pipeline/override.cfg
+
+
+echo '====== Luigi Output AnswerDistributionToMySQLTaskWorkflow ======='
+cat $WORKSPACE/build0/stdout || true
+
+echo '====== Luigi Error AnswerDistributionToMySQLTaskWorkflow ======='
+cat $WORKSPACE/build0/stderr || true
+
+echo '====== edx_analytics.log AnswerDistributionToMySQLTaskWorkflow ======'
+cat $WORKSPACE/build0/edx_analytics.log || true
+
+
+
+remote-task AnswerDistributionOneFilePerCourseTask --job-flow-id $JOB_FLOW_ID --log-path $WORKSPACE/build1/ --wait \
+  --branch $BRANCH --remote-name jenkins --local-scheduler --src $src --dest $dest \
+  --include '*tracking.log-2014*' --name $TASK_NAME --output-root $OUTPUT_ROOT \
+  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
+  --lib-jar "s3://<some bucket of yours>/oddjob-1.0.1-standalone-modified.jar" \
+  --override-config /edx/app/edx-analytics-pipeline/edx-analytics-pipeline/override.cfg
+
+/usr/bin/ssh-agent -k
+
+# size-down task cluster
+/var/lib/jenkins/elastic-mapreduce-cli/elastic-mapreduce --jobflow $JOB_FLOW_ID \
+  --modify-instance-group $TASK_GROUP_ID --instance-count 0
+
+
+echo '====== Luigi Output AnswerDistributionOneFilePerCourseTask ======='
+cat $WORKSPACE/build1/stdout || true
+
+echo '====== Luigi Error AnswerDistributionOneFilePerCourseTask ======='
+cat $WORKSPACE/build1/stderr || true
+
+echo '====== edx_analytics.log AnswerDistributionOneFilePerCourseTask ======'
+cat $WORKSPACE/build1/edx_analytics.log || true
+```
 
