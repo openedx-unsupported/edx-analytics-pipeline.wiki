@@ -41,9 +41,43 @@ We currently run 4 periodic tasks for Stanford, covering the answer distribution
 
 Each task is created with "New Task" -> "Freestyle Project"
 
+## Override.cfg
+Some of the task configuration parameters get passed via their own command-line flag, others get put together into an `override.cfg` file (whose location is specified in the `--override-config` command line argument.  Here's the `override.cfg` that Stanford uses:
+
+```
+[database-export]
+database = analytics
+credentials = s3://<secrets bucket>/analytics-db-data1-creds
+
+[database-import]
+database = edxprod
+destination = s3://<bucket for intermediate hadoop products>/intermediate/database-import
+credentials = s3://<secrets bucket>/edxapp_prod_ro_mysql_creds
+
+[event-logs]
+expand_interval = 2 days
+pattern = .*tracking.log-(?P<date>[0-9]+).*
+source = s3://<bucket to where all tracking logs are synched>/tracking/
+
+[hive]
+warehouse_path = s3://<bucket for intermediate hadoop products>/warehouse/hive/
+
+[manifest]
+path = s3://<bucket for intermediate hadoop products>/user-activity-file-manifests/manifest
+lib_jar = s3://<secrets bucket>/oddjob-1.0.1-standalone-modified.jar
+input_format = oddjob.ManifestTextInputFormat
+
+[enrollments]
+blacklist_date = 2001-01-01
+blacklist_path = s3://<bucket for intermediate hadoop products>/enrollments-blacklist/  # this file is empty
+
+[answer-distribution]
+valid_response_types = customresponse,choiceresponse,optionresponse,multiplechoiceresponse,numericalresponse,stringresponse,formularesponse
+```
+
 ## Answer Distribution Task:
 
-This one is run daily.  I'll just reflect the shell we use and make comment regarding it inline.
+This one is run daily.  I'll just reflect the shell we use and make comment regarding it inline.  Note that this one script runs 2 tasks, `AnswerDistributionToMySQLTaskWorkflow` and `AnswerDistributionOneFilePerCourseTask`.  Since the 2 share intermediate products, the second task runs in much less time than the first.
 
 ### Parameters
 
