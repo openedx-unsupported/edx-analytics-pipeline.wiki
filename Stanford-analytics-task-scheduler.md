@@ -30,6 +30,11 @@ cd edx-analytics-pipeline
 make install
 launch-task # This is just to test that make install worked.  It should error but print out a bunch of task names.
 ```
+### Install supporting software/credentials on Jenkins
+
+Because of the way we manage upsizing/downsize the Hadoop cluster, we also need to install the AWS ElasticMapReduce command line tool on the Jenkins instance.  We install this in the home directory for `jenkins` as the jenkins user (`sudo su jenkins`).  We followed the instructions from http://docs.aws.amazon.com/ElasticMapReduce/latest/DeveloperGuide/emr-cli-install.html
+
+Note:  You'll need to install `rvm` and the correct version of Ruby (1.8.7-p374).
 
 ### Adding Tasks
 We currently run 4 periodic tasks for Stanford, covering the answer distribution report, course enrollment, course demographics, and user activity.
@@ -37,7 +42,7 @@ We currently run 4 periodic tasks for Stanford, covering the answer distribution
 Each task is created with "New Task" -> "Freestyle Project"
 
 ### Answer Distribution Task:
-This one is run daily.  I'll just reflect the shell we use and make comment regarding it:
+This one is run daily.  I'll just reflect the shell we use and make comment regarding it inline.
 
 ```sh
 now=$(date +%s)
@@ -59,16 +64,20 @@ export PYTHONUNBUFFERED=1
 aws s3 rm --recursive $dest || true
 aws s3 rm $MANIFEST_FILE || true
 
-# add ssh credentials to checkout private repo
+# add ssh credentials to allow login
 eval `/usr/bin/ssh-agent -s`
-/usr/bin/ssh-add /var/lib/jenkins/.ssh/id_rsa
+/usr/bin/ssh-add /var/lib/jenkins/.ssh/id_rsa  # You need to add an ssh-key that allows you to login to the hadoop master instance (as user `hadoop`)
 
-remote-task AnswerDistributionToMySQLTaskWorkflow --job-flow-id $JOB_FLOW_ID --log-path $WORKSPACE/build0/ --wait \
+remote-task AnswerDistributionToMySQLTaskWorkflow \
+  --job-flow-id $JOB_FLOW_ID \
+  --log-path $WORKSPACE/build0/ --wait \
   --branch $BRANCH --remote-name jenkins --local-scheduler --src $src --dest $dest \
   --include '*tracking.log-2014*' --name $TASK_NAME \
-  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
+  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop \
+  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
   --lib-jar "s3://<some bucket of yours>/oddjob-1.0.1-standalone-modified.jar" \
-  --credentials $MYSQL_CREDS --override-config /edx/app/edx-analytics-pipeline/edx-analytics-pipeline/override.cfg
+  --credentials $MYSQL_CREDS \
+  --override-config /edx/app/edx-analytics-pipeline/edx-analytics-pipeline/override.cfg
 
 
 echo '====== Luigi Output AnswerDistributionToMySQLTaskWorkflow ======='
@@ -82,13 +91,18 @@ cat $WORKSPACE/build0/edx_analytics.log || true
 
 
 
-remote-task AnswerDistributionOneFilePerCourseTask --job-flow-id $JOB_FLOW_ID --log-path $WORKSPACE/build1/ --wait \
+remote-task AnswerDistributionOneFilePerCourseTask \
+  --job-flow-id $JOB_FLOW_ID \
+  --log-path $WORKSPACE/build1/ --wait \
   --branch $BRANCH --remote-name jenkins --local-scheduler --src $src --dest $dest \
-  --include '*tracking.log-2014*' --name $TASK_NAME --output-root $OUTPUT_ROOT \
-  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
+  --include '*tracking.log-2014*' --name $TASK_NAME \
+  --output-root $OUTPUT_ROOT \
+  --n-reduce-tasks $NUM_REDUCE_TASKS --user hadoop  \
+  --manifest $MANIFEST_FILE --base-input-format "oddjob.ManifestTextInputFormat" \
   --lib-jar "s3://<some bucket of yours>/oddjob-1.0.1-standalone-modified.jar" \
   --override-config /edx/app/edx-analytics-pipeline/edx-analytics-pipeline/override.cfg
 
+# stop the ssh agent
 /usr/bin/ssh-agent -k
 
 # size-down task cluster
