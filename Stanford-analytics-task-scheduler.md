@@ -1,17 +1,17 @@
-### Background
+## Background
 
 The analytics tasks are batch jobs that ingest lots of data (>GB) from the tracking logs and the edx-platform database.  As such, they can take hours to run, so a scheduler is needed to kick off the jobs to generate fresh data.  At Stanford, we use Jenkins for this, because 1) it provides a UI for running parameterized shell scripts 2) it offers a scheduler 3) it offers OAuth authentication against GitHub, which is how we do our authentication.
 
 The tasks themselves are basically shell scripts that wrap the "remote-task" command line script that gets installed by this repo (see steps below).  The wrapping takes care of things like loading the correct credentials and correctly sizing the Hadoop clusters.
 
-### (Preamble) Setting up Jenkins on AWS
+## (Preamble) Setting up Jenkins on AWS
 * Install an AMI with Ubuntu 14.04LTS (or 12.04LTS)
 * `sudo apt-get install jenkins`
 * Load the Web UI of Jenkins (http://<yourhostname:8080)
 * Install the GitHub OAuth plugin (Manage Jenkins -> Manage plugins)
 * Setup the Jenkins security to use github (Manage Jenkins -> Configure Global Security)
 
-### Installing the edx-analytics-pipeline repo on Jenkins
+## Installing the edx-analytics-pipeline repo on Jenkins
 
 The edx-analytics-pipeline contains both the luigi task code that run on the hadoop cluster, _and_ the distribution code (using ansible) that installs the task code on the cluster machines.  (Self-replicating code!)
 
@@ -30,20 +30,34 @@ cd edx-analytics-pipeline
 make install
 launch-task # This is just to test that make install worked.  It should error but print out a bunch of task names.
 ```
-### Install supporting software/credentials on Jenkins
+## Install supporting software/credentials on Jenkins
 
 Because of the way we manage upsizing/downsize the Hadoop cluster, we also need to install the AWS ElasticMapReduce command line tool on the Jenkins instance.  We install this in the home directory for `jenkins` as the jenkins user (`sudo su jenkins`).  We followed the instructions from http://docs.aws.amazon.com/ElasticMapReduce/latest/DeveloperGuide/emr-cli-install.html
 
 Note:  You'll need to install `rvm` and the correct version of Ruby (1.8.7-p374).
 
-### Adding Tasks
+## Adding Tasks
 We currently run 4 periodic tasks for Stanford, covering the answer distribution report, course enrollment, course demographics, and user activity.
 
 Each task is created with "New Task" -> "Freestyle Project"
 
-### Answer Distribution Task:
+## Answer Distribution Task:
+
 This one is run daily.  I'll just reflect the shell we use and make comment regarding it inline.
 
+### Parameters
+
+* JOB_FLOW_ID: Job Flow Id for remote-task from EMR	
+* TASK_GROUP_ID: group identifier for the EMR Task instances.  You can get this value from the emr command line tool
+* NUM_TASK_INSTANCES: Number of m1.medium task instances to use	
+* BRANCH: analytics tasks branch (default: origin/release)
+* TASK_NAME: name of this task run (default: daily)
+* OUTPUT_ROOT: The s3 bucket path where the answer dist csvs end up (which should be the same place that the edx-platform grade reports are configured to be stored, as well)
+* NUM_REDUCE_TASKS: Should be about NUM_TASK_INSTANCES+1	
+* MANIFEST_FILE: Manifest file (list of files included). Used to overcome hadoop limitation on number of files passed on command line.	
+* MYSQL_CREDS: s3 location for mysql creds for prod-data RDS MySQL
+
+### Script
 ```sh
 now=$(date +%s)
 src=s3://<your bucket>/tracking/
@@ -138,4 +152,3 @@ cat $WORKSPACE/build1/stderr || true
 echo '====== edx_analytics.log AnswerDistributionOneFilePerCourseTask ======'
 cat $WORKSPACE/build1/edx_analytics.log || true
 ```
-
