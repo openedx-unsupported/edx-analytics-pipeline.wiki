@@ -7,17 +7,19 @@ You can use the tools contained in the [edx-analytics-configuration](https://git
 * An IAM user who can deploy EMR clusters and fully run the ec2.py [ansible](http://www.ansible.com/home) inventory script
 * A VPC with at least one public subnet
 * An IAM role for the nodes in the Hadoop cluster. This role will be used to access resources in S3 and perform all AWS actions on the cluster.
+* An EC2 instance deployed into the VPC that can connect to machines in the public subnet or a VPN connection to the VPC that allows direct communication with the machines in the public subnet via private IP address.
 
 Once all of that is setup, you can start using the scripts contained in edx-analytics-configuration.
 
-1. Setup edx-analytics-configuration.
+1) Either connect to the VPN that is connected to your VPC, or SSH into the EC2 instance within your VPC that can connect to machines in the public subnet via their private IP address.
+2) Setup edx-analytics-configuration.
 ```
 $ git clone https://github.com/edx/edx-analytics-configuration
 $ cd edx-analytics-configuration
 $ mkvirtualenv anconf
 ```
 
-2. Provision a cluster:
+3) Provision a cluster:
 
 ```
 $ cat my_cluster_spec.yml
@@ -152,13 +154,13 @@ localhost                  : ok=4    changed=1    unreachable=0    failed=0
 Finished: SUCCESS
 ```
 
-3. Ensure you can SSH into the master node of the cluster.
+4) Ensure you can SSH into the master node of the cluster.
 ```
 ssh-add /path/to/github_private_key
 ssh <GITHUB_USERNAME>@10.X.X.X
 ```
 
-4. Prepare edx-analytics-pipeline:
+5) Prepare edx-analytics-pipeline:
 ```
 git clone https://github.com/edx/edx-analytics-pipeline.git
 cd edx-analytics-pipeline
@@ -166,7 +168,7 @@ mkvirtualenv anpipe
 make install
 ```
 
-5. Run "remote-task"
+6) Run "remote-task"
 ```
 remote-task --job-flow-name <CLUSTER_NAME> --user <GITHUB_USERNAME>...
 ```
