@@ -1,2 +1,8 @@
 # Diagram
 ![Architecture Diagram](https://www.lucidchart.com/publicSegments/view/54ad4793-33c4-4c3f-b3c7-4c620a008cf3/image.png)
+
+# Dependencies
+* **Hadoop**: Most of the computation performed by the pipeline is implemented as Map Reduce jobs that currently must be executed by a Hadoop cluster. Note that it is sufficient to use a single node cluster if the data size is relatively small. The pipeline has been successfully executed on Hadoop 1.X and Hadoop 2.X with some small configuration tweaks. A very simple python based "emulated" map reduce execution environment is provided with the pipeline that allows for simple local execution of jobs on very small data sets.
+* **Hive**: The Hadoop jobs produce general purpose models. These general purpose models can be operated on relatively simply using SQL statements which are executed by Hive in a scalable way.
+* **Sqoop**: Sqoop is used to import tables from the LMS RDBMS into a format that can easily be consumed by Hive, allowing for us to perform large scale joins between tracking log data and LMS RDBMS data. 
+* **A MySQL database**: This database is often referred to as the "Result Store" and simply holds highly digested aggregates generated from the general purpose models. These indexed results can very rapidly be served to the Insights dashboard via the API. This is basically a simple query cache that runs expensive large scale queries against the general purpose models and stores the results in a MySQL database that can be accessed very rapidly.
