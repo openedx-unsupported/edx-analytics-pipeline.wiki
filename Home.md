@@ -1,3 +1,10 @@
-Welcome to the edx-analytics-pipeline wiki!
+Welcome to the edX analytics pipeline wiki!
 
-For a tour of the landscape of the edX analytics repos, see the article [How Stanford Online runns the analytics stack](https://github.com/edx/edx-analytics-pipeline/wiki/How-Stanford-Online-runs-the-analytics-stack)
+This wiki is intended to answer common questions and assist your deployment, maintenance and usage of the edX analytics pipeline. These documents are very much works in progress and contributions are very welcome!
+
+These guides detail how the pipeline is used by various organizations:
+
+* edx.org
+  * [[Getting Started on AWS]]
+* Stanford Online
+  * [[How Stanford Online runs the analytics stack]]
