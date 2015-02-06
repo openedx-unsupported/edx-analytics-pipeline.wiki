@@ -28,13 +28,13 @@ It's pretty much standard RDS, but make sure your RDS security groups for the re
 
 ### Setup the tasks scheduler
 
-The reports db is filled periodically by the luigi tasks, so a scheduler is needed.  We set up a Jenkins box because it provides a nice interface to allows us to schedule jobs periodically (and to view the console output) but also run them on demand.  We did a vanilla `sudo apt-get install jenkins` on a Ubuntu server.  However, the `edx-analytics-pipeline` needs to be checked out and installed on this jenkins box, because the executable python script `remote-task` supplied by the install is what kicks off the luigi tasks on the EMR cluster.  See the specific article for details.
+The reports db is filled periodically by the luigi tasks, so a scheduler is needed.  We set up a Jenkins box because it provides a nice interface to allows us to schedule jobs periodically (and to view the console output) but also run them on demand.  We did a vanilla `sudo apt-get install jenkins` on a Ubuntu server.  However, the `edx-analytics-pipeline` needs to be checked out and installed on this jenkins box, because the executable python script `remote-task` supplied by the install is what kicks off the luigi tasks on the EMR cluster.
 
 ### Setup tasks themselves, and provide all the parameters and the sundry things needed by tasks
 
 Task parameters can be supplied in 3 ways, on the command line of the `remote-task` command, or via an `overrides.cfg` file that lives on the file system of scheduler Jenkins box and pointed to by a command line parameter to `remote-task` (This is what Stanford does currently), or in a `override.cfg` kept in another repo, with the repo location being supplied by yet another command-line parameter to `remote-task`.
 
-Sundry things are mainly kept in S3, like mysql credentials files for the reports database or `.jar` libraries needed by various tasks.  See the specific article for details.
+Sundry things are mainly kept in S3, like mysql credentials files for the reports database or `.jar` libraries needed by various tasks.
 
 ### Setup the API app servers (from repo: https://github.com/edx/edx-analytics-data-api)
 
@@ -46,7 +46,7 @@ The data api app has a self-documenting front page (https://<api_server_hostname
 
 Once you confirm that the data API is serving up data over REST, you can set up the insights (dashboard) app which is responsible for the UX / presentation of the analytics data. need to setup the data-api application servers to serve that data over a REST API.  This app does not directly interact with the reports database, but rather it makes REST calls to the data API and interprets/displays the JSON retunred.
 
-There are ansible roles available in the edx configuration repo (https://github.com/edx/configuration/tree/master/playbooks/roles/analytics-insights) for this, and even a playbook that runs this role (ours is at https://github.com/Stanford-Online/configuration/blob/master/playbooks/edx-west/data-insights.yml) so you don't need to do much except to edit the vars files used by the playbook.  See the specific article for details.
+There are ansible roles available in the edx configuration repo (https://github.com/edx/configuration/tree/master/playbooks/roles/analytics-insights) for this, and even a playbook that runs this role (ours is at https://github.com/Stanford-Online/configuration/blob/master/playbooks/edx-west/data-insights.yml) so you don't need to do much except to edit the vars files used by the playbook.
 
 ### Configure the OpenID Connect (OAuth2) parameters between insights and edx-platform
 
