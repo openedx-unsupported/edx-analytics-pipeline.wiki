@@ -25,6 +25,7 @@ cd /edx/app/edx-analytics-pipeline
 sudo chown jenkins:jenkins /edx/app/edx-analytics-pipeline
 sudo su jenkins # make everything else owned by jenkins
 virtualenv venv
+. venv/bin/activate
 git clone https://github.com/edx/edx-analytics-pipeline.git
 cd edx-analytics-pipeline
 make install
