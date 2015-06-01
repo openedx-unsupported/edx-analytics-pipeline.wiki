@@ -25,7 +25,7 @@ cd /edx/app/edx-analytics-pipeline
 sudo chown jenkins:jenkins /edx/app/edx-analytics-pipeline
 sudo su jenkins # make everything else owned by jenkins
 virtualenv venv
-git checkout https://github.com/edx/edx-analytics-pipeline.git
+git clone https://github.com/edx/edx-analytics-pipeline.git
 cd edx-analytics-pipeline
 make install
 launch-task # This is just to test that make install worked.  It should error but print out a bunch of task names.
