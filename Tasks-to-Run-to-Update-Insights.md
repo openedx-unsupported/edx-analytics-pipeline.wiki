@@ -1,0 +1,86 @@
+# General Notes
+1. These tasks are intended to be kicked off by some scheduler (Jenkins, cron etc)
+2. You can use a script to automatically deploy a cluster on EMR, run the task and then shut it down. Here is one: https://github.com/edx/edx-analytics-configuration/blob/master/automation/run-automated-task.sh
+3. Tweak NUM_REDUCE_TASKS based on the size of your cluster. If the cluster is not being used for anything else a good rule of thumb is to make NUM_REDUCE_TASKS equal the number of available reduce slots on your cluster.
+4. There are a bunch of s3:// paths listed below, but those could easily be replaced with hdfs:// paths.
+5. "credentials" files are json files should be stored somewhere secure and have the following format
+
+lms-creds.json
+
+    {
+      "host": "your.mysql.host.com",
+      "port": "3306",
+      "username": "someuser",
+      "password": "passwordforsomeuser",
+    }
+
+# Performance (Graded and Ungraded)
+
+### Notes
+
+* Intended to run nightly (or more frequently)
+* This was one of the first tasks we wrote so it uses some deprecated patterns
+* You can tweak the event log pattern to restrict the amount of data this runs on, it will grab the most recent answer for each part of each problem for each student.
+
+### Task
+
+    AnswerDistributionWorkflow --local-scheduler \
+      --src s3://path/to/tracking/logs/ --dest s3://folder/where/intermediate/files/go/ --name unique_name --output-root s3://final/output/path/ \
+      --include '*tracking.log*.gz' \
+      --manifest "s3://scratch/path/to/manifest.txt" --base-input-format "oddjob.ManifestTextInputFormat" --lib-jar "s3://path/to/oddjob-1.0.1-standalone.jar" \
+      --n-reduce-tasks $NUM_REDUCE_TASKS \
+      --marker $dest/marker \
+      --credentials s3://secure/path/to/result_store_credentials.json
+
+
+# Enrollment
+
+### Notes
+
+* Intended to run nightly
+* This populates most of the data needed by the "Enrollment" lens in insights, including the demographic breakdowns by age, gender, and level of education.
+* This uses more up-to-date patterns
+* Requires the following sections in config files: hive, database-export, database-import, map-reduce, event-logs, manifest, enrollments
+* It *does not* require the "enrollment-reports" section. That section is used to generate static CSV reports.
+* The interval here, should be the beginning of time essentially. It computes enrollment by observing state changes from the beginning of time.
+
+### Task
+
+    ImportEnrollmentsIntoMysql --local-scheduler \
+      --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
+      --n-reduce-tasks $NUM_REDUCE_TASKS
+
+# Geography
+
+### Notes
+
+* Intended to run nightly
+* This populates the map view in insights
+* This is also one of our older tasks
+* Finds the most recent event for every user and geolocates the IP address on the event
+* Requires a maxmind data file (country granularity) to be uploaded to HDFS or S3 (see the "geolocation" section of the config file)
+* This currently uses the student_courseenrollment table to figure out which users are enrolled in which courses, it should really be using the "course_enrollment" table computed by the enrollment and demographics related tasks.
+
+### Task
+
+    InsertToMysqlCourseEnrollByCountryWorkflow --local-scheduler \
+     --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
+     --credentials $CREDENTIALS \
+     --user-country-output $INTERMEDIATE_OUTPUT_ROOT/$END_DATE/user_location \
+     --course-country-output $INTERMEDIATE_OUTPUT_ROOT/$END_DATE/country_course \
+     --n-reduce-tasks $NUM_REDUCE_TASKS \
+     --overwrite
+
+# Engagement
+
+### Notes
+
+* Intended to be run weekly
+
+### Task
+
+    CourseActivityWeeklyTask --local-scheduler \
+      --end-date $(date +%Y-%m-%d -d "$TO_DATE") \
+      --weeks 24 \
+      --credentials $CREDENTIALS \
+      --n-reduce-tasks $NUM_REDUCE_TASKS
