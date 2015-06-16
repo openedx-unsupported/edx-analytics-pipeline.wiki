@@ -21,6 +21,7 @@ lms-creds.json
 * Intended to run nightly (or more frequently)
 * This was one of the first tasks we wrote so it uses some deprecated patterns
 * You can tweak the event log pattern to restrict the amount of data this runs on, it will grab the most recent answer for each part of each problem for each student.
+* You can find the oddjob jar at https://github.com/jblomo/oddjob/tree/jars
 
 ### Task
 
