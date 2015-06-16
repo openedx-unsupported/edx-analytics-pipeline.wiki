@@ -26,9 +26,14 @@ lms-creds.json
 ### Task
 
     AnswerDistributionWorkflow --local-scheduler \
-      --src s3://path/to/tracking/logs/ --dest s3://folder/where/intermediate/files/go/ --name unique_name --output-root s3://final/output/path/ \
+      --src s3://path/to/tracking/logs/ \
+      --dest s3://folder/where/intermediate/files/go/ \
+      --name unique_name \
+      --output-root s3://final/output/path/ \
       --include '*tracking.log*.gz' \
-      --manifest "s3://scratch/path/to/manifest.txt" --base-input-format "oddjob.ManifestTextInputFormat" --lib-jar "s3://path/to/oddjob-1.0.1-standalone.jar" \
+      --manifest "s3://scratch/path/to/manifest.txt" \
+      --base-input-format "oddjob.ManifestTextInputFormat" \
+      --lib-jar "s3://path/to/oddjob-1.0.1-standalone.jar" \
       --n-reduce-tasks $NUM_REDUCE_TASKS \
       --marker $dest/marker \
       --credentials s3://secure/path/to/result_store_credentials.json
