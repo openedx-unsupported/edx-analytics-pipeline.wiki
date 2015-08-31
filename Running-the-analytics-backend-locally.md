@@ -214,5 +214,5 @@ source ~/.venvs/edx-analytics-data-api/bin/activate
   * If the page indicates a 401 access forbidden error, you need to rerun:
 './manage.py set_api_key edx edx'
 
-### 2. Click on the answer_distribution query modal and enter 'i4x-edX-DemoX-S-problem-a58470ee54cc49ecb2bb7c1b1c0ab43a_2_1' into the box (or a different module_id from your logs if you didn't use the dummy log file from above)
+### 2. Click on the answer_distribution query modal and enter 'i4x://edX/DemoX-S/problem/a58470ee54cc49ecb2bb7c1b1c0ab43a' into the box (or a different module_id from your logs if you didn't use the dummy log file from above)
 ### 3. Click to request the data from the API, and the results should match the log file from above (or whichever you used)
