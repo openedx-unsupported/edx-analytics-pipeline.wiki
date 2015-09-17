@@ -79,6 +79,8 @@ lms-creds.json
 
 # Engagement
 
+## General
+
 ### Notes
 
 * Intended to be run weekly
@@ -89,4 +91,17 @@ lms-creds.json
       --end-date $(date +%Y-%m-%d -d "$TO_DATE") \
       --weeks 24 \
       --credentials $CREDENTIALS \
+      --n-reduce-tasks $NUM_REDUCE_TASKS
+
+## Video
+
+### Notes
+
+* Intended to be run daily
+* Still a work in progress - erroneous events can make videos appear to be much longer than they actually are.
+
+### Task
+
+    InsertToMysqlAllVideoTask --local-scheduler \
+      --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
       --n-reduce-tasks $NUM_REDUCE_TASKS
