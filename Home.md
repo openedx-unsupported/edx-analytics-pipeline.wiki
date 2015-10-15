@@ -8,6 +8,7 @@ General information:
 These guides detail how the pipeline is used by various organizations:
 
 * edx.org
+  * [Draft installation instructions on a single box (small scale production)](https://openedx.atlassian.net/wiki/display/OpenOPS/edX+Analytics+Installation)
   * [[Getting Started on AWS]]
 * Stanford Online
   * [[How Stanford Online runs the analytics stack]]
