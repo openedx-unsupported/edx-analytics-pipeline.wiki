@@ -5,14 +5,14 @@
 4. There are a bunch of s3:// paths listed below, but those could easily be replaced with hdfs:// paths.
 5. "credentials" files are json files should be stored somewhere secure and have the following format
 
-lms-creds.json
+    lms-creds.json
 
-    {
-      "host": "your.mysql.host.com",
-      "port": "3306",
-      "username": "someuser",
-      "password": "passwordforsomeuser",
-    }
+        {
+          "host": "your.mysql.host.com",
+          "port": "3306",
+          "username": "someuser",
+          "password": "passwordforsomeuser",
+        }
 
 6. I've started to put comments next to some parameters, please feel free to add in your own comments as well. Note that bash will get unhappy if you try to run these commands with those comments in place, be sure to strip them out of your commands before running. Also, ensure that there is no space following the trailing backslash on line endings.
 
