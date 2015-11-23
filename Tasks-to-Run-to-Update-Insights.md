@@ -14,6 +14,8 @@ lms-creds.json
       "password": "passwordforsomeuser",
     }
 
+6. I've started to put comments next to some parameters, please feel free to add in your own comments as well. Note that bash will get unhappy if you try to run these commands with those comments in place, be sure to strip them out of your commands before running. Also, ensure that there is no space following the trailing backslash on line endings.
+
 # Performance (Graded and Ungraded)
 
 ### Notes
@@ -26,17 +28,17 @@ lms-creds.json
 ### Task
 
     AnswerDistributionWorkflow --local-scheduler \
-      --src s3://path/to/tracking/logs/ \ # [This should be the HDFS/S3 path to your tracking logs]
-      --dest s3://folder/where/intermediate/files/go/ \ # [This can be any location in HDFS/S3 that doesn't exist yet]
-      --name unique_name \ # [This can be any alphanumeric string, using the same string will attempt to use the same intermediate outputs etc]
-      --output-root s3://final/output/path/ # \ [This can be any location in HDFS/S3 that doesn't exist yet]
-      --include '*tracking.log*.gz' \ # [This glob pattern should match all of your tracking log files]
-      --manifest "s3://scratch/path/to/manifest.txt" \ # [This can be any path in HDFS/S3 that doesn't exist yet, a file will be written here]
-      --base-input-format "oddjob.ManifestTextInputFormat" \ # [This is the name of the class within the oddjob jar to use to process the manifest]
-      --lib-jar "s3://path/to/oddjob-1.0.1-standalone.jar" \ # [This is the path to the jar containing the above class, note that it should be an HDFS/S3 path]
+      --src s3://path/to/tracking/logs/ \ [This should be the HDFS/S3 path to your tracking logs]
+      --dest s3://folder/where/intermediate/files/go/ \ [This can be any location in HDFS/S3 that doesn't exist yet]
+      --name unique_name \ [This can be any alphanumeric string, using the same string will attempt to use the same intermediate outputs etc]
+      --output-root s3://final/output/path/ \ [This can be any location in HDFS/S3 that doesn't exist yet]
+      --include '*tracking.log*.gz' \ [This glob pattern should match all of your tracking log files]
+      --manifest "s3://scratch/path/to/manifest.txt" \ [This can be any path in HDFS/S3 that doesn't exist yet, a file will be written here]
+      --base-input-format "oddjob.ManifestTextInputFormat" \ [This is the name of the class within the oddjob jar to use to process the manifest]
+      --lib-jar "s3://path/to/oddjob-1.0.1-standalone.jar" \ [This is the path to the jar containing the above class, note that it should be an HDFS/S3 path]
       --n-reduce-tasks $NUM_REDUCE_TASKS \
-      --marker $dest/marker \ # [This should be an HDFS/S3 path that doesn't exist yet. If this marker exists, the job will think it has already run.]
-      --credentials s3://secure/path/to/result_store_credentials.json # [See discussion of credential files above, these should be the credentials for the result store database to write the result to]
+      --marker $dest/marker \ [This should be an HDFS/S3 path that doesn't exist yet. If this marker exists, the job will think it has already run.]
+      --credentials s3://secure/path/to/result_store_credentials.json [See discussion of credential files above, these should be the credentials for the result store database to write the result to]
 
 
 # Enrollment
