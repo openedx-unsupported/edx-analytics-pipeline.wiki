@@ -34,7 +34,7 @@
       --output-root s3://final/output/path/ \ [This can be any location in HDFS/S3 that doesn't exist yet]
       --include '*tracking.log*.gz' \ [This glob pattern should match all of your tracking log files]
       --manifest "s3://scratch/path/to/manifest.txt" \ [This can be any path in HDFS/S3 that doesn't exist yet, a file will be written here]
-      --base-input-format "org.edx.localhost.input.ManifestTextInputFormat" \ [This is the name of the class within the jar to use to process the manifest]
+      --base-input-format "org.edx.hadoop.input.ManifestTextInputFormat" \ [This is the name of the class within the jar to use to process the manifest]
       --lib-jar "hdfs://localhost:9000/edx-analytics-pipeline/packages/edx-analytics-hadoop-util.jar" \ [This is the path to the jar containing the above class, note that it should be an HDFS/S3 path]
       --n-reduce-tasks $NUM_REDUCE_TASKS \
       --marker $dest/marker \ [This should be an HDFS/S3 path that doesn't exist yet. If this marker exists, the job will think it has already run.]
