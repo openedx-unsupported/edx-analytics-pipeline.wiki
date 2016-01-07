@@ -1,0 +1,1 @@
+This page has moved to https://openedx.atlassian.net/wiki/display/AN/Configuring+Insights+for+Open+ID+Connect+SSO+with+LMS
