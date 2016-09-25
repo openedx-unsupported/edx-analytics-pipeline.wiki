@@ -57,6 +57,7 @@
       --credentials /edx/etc/edx-analytics-pipeline/output.json
 
 credencials something link this:
+
     {"username": "pipeline001", "host": "localhost", "password": "password", "port": 3306}
 
 
