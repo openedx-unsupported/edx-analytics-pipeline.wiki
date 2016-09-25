@@ -40,6 +40,25 @@
       --marker $dest/marker \ [This should be an HDFS/S3 path that doesn't exist yet. If this marker exists, the job will think it has already run.]
       --credentials s3://secure/path/to/result_store_credentials.json [See discussion of credential files above, these should be the credentials for the result store database to write the result to]
 
+####Functional example:
+
+    remote-task AnswerDistributionWorkflow --host localhost --user ubuntu --remote-name analyticstack --skip-setup --wait \
+      --local-scheduler  --verbose \
+      --src hdfs://localhost:9000/data \
+      --dest hdfs://localhost:9000/tmp/pipeline-task-scheduler/AnswerDistributionWorkflow/1449177792/dest \
+      --name pt_1449177792 \
+      --output-root hdfs://localhost:9000/tmp/pipeline-task-scheduler/AnswerDistributionWorkflow/1449177792/course \
+      --include "*tracking.log*.gz" \
+      --manifest hdfs://localhost:9000/tmp/pipeline-task-scheduler/AnswerDistributionWorkflow/1449177792/manifest.txt \
+      --base-input-format "org.edx.hadoop.input.ManifestTextInputFormat"  \
+      --lib-jar hdfs://localhost:9000/edx-analytics-pipeline/site-packages/edx-analytics-hadoop-util.jar  \
+      --n-reduce-tasks 1 \
+      --marker hdfs://localhost:9000/tmp/pipeline-task-scheduler/AnswerDistributionWorkflow/1449177792/marker  \
+      --credentials /edx/etc/edx-analytics-pipeline/output.json
+
+credencials something link this:
+{"username": "pipeline001", "host": "localhost", "password": "password", "port": 3306}
+
 
 # Enrollment
 
