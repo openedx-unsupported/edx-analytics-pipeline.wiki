@@ -56,7 +56,7 @@
       --marker hdfs://localhost:9000/tmp/pipeline-task-scheduler/AnswerDistributionWorkflow/1449177792/marker  \
       --credentials /edx/etc/edx-analytics-pipeline/output.json
 
-credencials something link this:
+The contents of a credentials file look something like this:
 
     {"username": "pipeline001", "host": "localhost", "password": "password", "port": 3306}
 
@@ -88,13 +88,12 @@ credencials something link this:
 * Finds the most recent event for every user and geolocates the IP address on the event
 * Requires a maxmind data file (country granularity) to be uploaded to HDFS or S3 (see the "geolocation" section of the config file)
 * This currently uses the student_courseenrollment table to figure out which users are enrolled in which courses, it should really be using the "course_enrollment" table computed by the enrollment and demographics related tasks.
-
+* This no longer supports a separate "user-country-output" parameter for intermediate data.  This is now written to a dated partition under "(warehouse_path)/last_country_of_user/".  
 ### Task
 
     InsertToMysqlCourseEnrollByCountryWorkflow --local-scheduler \
      --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
      --credentials $CREDENTIALS \
-     --user-country-output $INTERMEDIATE_OUTPUT_ROOT/$END_DATE/user_location \
      --course-country-output $INTERMEDIATE_OUTPUT_ROOT/$END_DATE/country_course \
      --n-reduce-tasks $NUM_REDUCE_TASKS \
      --overwrite
