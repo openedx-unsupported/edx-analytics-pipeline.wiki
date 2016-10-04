@@ -89,6 +89,7 @@ The contents of a credentials file look something like this:
 * Requires a maxmind data file (country granularity) to be uploaded to HDFS or S3 (see the "geolocation" section of the config file)
 * This currently uses the student_courseenrollment table to figure out which users are enrolled in which courses, it should really be using the "course_enrollment" table computed by the enrollment and demographics related tasks.
 * This no longer supports a separate "user-country-output" parameter for intermediate data.  This is now written to a dated partition under "(warehouse_path)/last_country_of_user/".  
+
 ### Task
 
     InsertToMysqlCourseEnrollByCountryWorkflow --local-scheduler \
