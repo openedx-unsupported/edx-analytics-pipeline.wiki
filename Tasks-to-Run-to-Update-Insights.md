@@ -78,6 +78,22 @@ The contents of a credentials file look something like this:
       --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
       --n-reduce-tasks $NUM_REDUCE_TASKS
 
+### Incremental implementation
+
+On September 29, 2016 we merged a modification of the Enrollment workflow to master.  The new code calculates Enrollment *incrementally*, rather than entirely from scratch each time.  And it involves a new parameter: "overwrite_n_days". 
+
+The workflow now assumes that new Hive-ready data has been written persistently to the "course_enrollment_events" directory under warehouse_path by CourseEnrollmentEventsTask.  The workflow uses the "overwrite_n_days" to determine how many days back to repopulate this data. The idea is that before this point, events are not expected to change, but perhaps there might be new events that have arrived in the last few days.  We are currently running with a value of 3, and we define that as an enrollment parameter in our override.cfg file.  You can define it there or on the command line.
+
+This means for us that only the last three days of raw events get scanned nightly.  It is assumed that the previous days' data has been loaded by previous runs, or by performing a historical load.   
+
+### History task
+
+To load the historical enrollment events, you would need to first run:
+
+    CourseEnrollmentEventsTask --local-scheduler \
+      --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
+      --n-reduce-tasks $NUM_REDUCE_TASKS
+
 # Geography
 
 ### Notes
