@@ -110,10 +110,35 @@ To load the historical enrollment events, you would need to first run:
 
     InsertToMysqlCourseEnrollByCountryWorkflow --local-scheduler \
      --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
-     --credentials $CREDENTIALS \
-     --course-country-output $INTERMEDIATE_OUTPUT_ROOT/$END_DATE/country_course \
+     --course-country-output $INTERMEDIATE_OUTPUT_ROOT/$(date +%Y-%m-%d -d "$TO_DATE")/country_course \
      --n-reduce-tasks $NUM_REDUCE_TASKS \
      --overwrite
+
+### Incremental implementation
+
+On November 19, 2016 we merged a modification of the Location workflow to master.  The new code calculates Location *incrementally*, rather than entirely from scratch each time.  And it involves a new parameter: "overwrite_n_days". 
+
+The workflow now assumes that new Hive-ready data has been written persistently to the "last_ip_of_user" directory under warehouse_path by LastDailyIpAddressOfUserTask.  The workflow uses the "overwrite_n_days" to determine how many days back to repopulate this data. The idea is that before this point, events are not expected to change, but perhaps there might be new events that have arrived in the last few days.  We are currently running with a value of 3, and we define that as an enrollment parameter in our override.cfg file.  You can define it there (as "overwrite_n_days" in the \[location-per-course\] section) or on the command line (as \--overwrite-n-days).
+
+This means for us that only the last three days of raw events get scanned nightly.  It is assumed that the previous days' data has been loaded by previous runs, or by performing a historical load.
+
+Another change is to allow the interval start to be defined in configuration (as "interval_start" in the \[location-per-course\] section).  One can then specify instead just the end date on the workflow:
+
+    InsertToMysqlCourseEnrollByCountryWorkflow --local-scheduler \
+     --interval-end $(date +%Y-%m-%d -d "$TO_DATE") \
+     --course-country-output $INTERMEDIATE_OUTPUT_ROOT/$(date +%Y-%m-%d -d "$TO_DATE")/country_course \
+     --n-reduce-tasks $NUM_REDUCE_TASKS \
+     --overwrite
+
+### History task
+
+To load the historical enrollment events, you would need to first run:
+
+    LastDailyIpAddressOfUserTask --local-scheduler \
+      --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
+      --n-reduce-tasks $NUM_REDUCE_TASKS
+
+Note that this does not use the "interval_start" configuration value, so specify the full interval.
 
 # Engagement
 
