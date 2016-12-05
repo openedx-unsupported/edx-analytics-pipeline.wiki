@@ -130,6 +130,8 @@ Another change is to allow the interval start to be defined in configuration (as
      --n-reduce-tasks $NUM_REDUCE_TASKS \
      --overwrite
 
+On December 5, 2016 the "--course-country-output" parameter was removed.  That data is instead written to the warehouse_path.
+ 
 ### History task
 
 To load the historical enrollment events, you would need to first run:
