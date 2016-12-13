@@ -68,7 +68,7 @@ The contents of a credentials file look something like this:
 * Intended to run nightly
 * This populates most of the data needed by the "Enrollment" lens in insights, including the demographic breakdowns by age, gender, and level of education.
 * This uses more up-to-date patterns
-* Requires the following sections in config files: hive, database-export, database-import, map-reduce, event-logs, manifest, enrollments
+* Requires the following sections in config files: hive, database-export, database-import, map-reduce, event-logs, manifest, enrollments.  The course-summary-enrollment and course-catalog-api sections are optional.
 * It *does not* require the "enrollment-reports" section. That section is used to generate static CSV reports.
 * The interval here, should be the beginning of time essentially. It computes enrollment by observing state changes from the beginning of time.
 
@@ -170,3 +170,43 @@ Note that this does not use the "interval_start" configuration value, so specify
     InsertToMysqlAllVideoTask --local-scheduler \
       --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
       --n-reduce-tasks $NUM_REDUCE_TASKS
+
+# Learner Analytics
+
+### Notes
+
+* Intended to run nightly
+* This populates most of the data needed by the "Learner Analytics" lens in insights.
+* This uses more up-to-date patterns
+* Requires the following sections in config files: hive, database-export, database-import, map-reduce, event-logs, manifest, module-engagement
+* It is an incremental implementation, so it requires persistent storage of previous runs.  It also requires an initial load of historical data. 
+
+### History task
+
+The workflow assumes that new Hive-ready data has been written persistently to the "module_engagement" directory under warehouse_path by ModuleEngagementIntervalTask.  The workflow uses the "overwrite_n_days" to determine how many days back to repopulate this data. The idea is that before this point, events are not expected to change, but perhaps there might be new events that have arrived in the last few days.  We are currently running with a value of 3, and this can be overridden on the command-line or defined as a module-engagement parameter in the override.cfg file.  This means for us that only the last three days of raw events get scanned nightly.  It is assumed that the previous days' data has been loaded by previous runs, or by performing a historical load.   
+
+To load module-engagement history, you would first need to run:
+  
+    ModuleEngagementIntervalTask --local-scheduler \
+      --interval $(date +%Y-%m-%d -d "$FROM_DATE")-$(date +%Y-%m-%d -d "$TO_DATE") \
+      --n-reduce-tasks $NUM_REDUCE_TASKS \
+      --overwrite-from-date $(date +%Y-%m-%d -d "$TO_DATE") \
+      --overwrite-mysql
+
+Since module-engagement in Insights only looks at the last two weeks of activity, you only need FROM_DATE to be two weeks ago.  The TO_DATE need only be within N days of today (as specified by --overwrite-n-days).  Setting --overwrite-mysql will ensure that all the historical data is also written to the Mysql Result Store.  Using --overwrite-from-date is important when "fixing" data (for some reason): setting it earlier (i.e. to FROM_DATE) will cause the Hive data to also be overwritten for those earlier days.
+
+Another prerequisite before running the module-engagement workflow below is to have run enrollment first.  It is assumed that the "course_enrollment" directory under warehouse_path has been populated by running enrollment with a TO_DATE matching that used for the module-engagement workflow (i.e. today).
+ 
+### Task
+
+We run the module-engagement job nightly, which adds the most recent day to this while it is overwriting the last N days (as set by the --overwrite-n-days parameter).  This calculates aggregates and loads them into ES and Mysql.
+
+    ModuleEngagementWorkflowTask --local-scheduler \
+      --date $(date +%Y-%m-%d -d "$TO_DATE") \
+      --indexing-tasks 5 \
+      --throttle 0.5 \
+      --n-reduce-tasks $NUM_REDUCE_TASKS
+
+The value of TO_DATE is today.
+
+
