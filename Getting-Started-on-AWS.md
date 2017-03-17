@@ -1,3 +1,7 @@
+# __WARNING:  This page has been superceded by [Using Elastic MapReduce on AWS](http://edx.readthedocs.io/projects/edx-installing-configuring-and-running/en/latest/insights/elastic_mapreduce.html).__  Please refer instead to that page. 
+
+-----
+
 # Provisioning
 
 In order to start using edx-analytics-pipeline, you will need a [Hadoop](http://hadoop.apache.org/) cluster. The easiest way to obtain one is by using [AWS Elastic MapReduce](http://aws.amazon.com/elasticmapreduce/) since it handles a lot of the operational complexity associated with deploying and using Hadoop.
