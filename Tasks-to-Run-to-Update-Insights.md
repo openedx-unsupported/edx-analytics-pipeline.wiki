@@ -40,7 +40,7 @@
       --marker $dest/marker \ [This should be an HDFS/S3 path that doesn't exist yet. If this marker exists, the job will think it has already run.]
       --credentials s3://secure/path/to/result_store_credentials.json [See discussion of credential files above, these should be the credentials for the result store database to write the result to]
 
-####Functional example:
+#### Functional example:
 
     remote-task AnswerDistributionWorkflow --host localhost --user ubuntu --remote-name analyticstack --skip-setup --wait \
       --local-scheduler  --verbose \
@@ -106,10 +106,11 @@ To load the historical enrollment events, you would need to first run:
 * This no longer supports a separate "user-country-output" parameter for intermediate data.  This is now written to a dated partition under "(warehouse_path)/last_country_of_user/".  
 * Requires a maxmind data file (country granularity) to be uploaded to HDFS or S3 (see the "geolocation" section of the config file).  Getting a data file could look like this:
 
-    wget http://geolite.maxmind.com/download/geoip/database/GeoLiteCountry/GeoIP.dat.gz 
-    gunzip GeoIP.dat.gz 
-    mv GeoIP.dat geo.dat 
-    hdfs dfs -put geo.dat /edx-analytics-pipeline/
+`      wget http://geolite.maxmind.com/download/geoip/database/GeoLiteCountry/GeoIP.dat.gz `
+      `gunzip GeoIP.dat.gz `
+      `mv GeoIP.dat geo.dat `
+      `hdfs dfs -put geo.dat /edx-analytics-pipeline/`
+
 
 ### Task
 
