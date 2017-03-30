@@ -23,7 +23,7 @@
 * Intended to run nightly (or more frequently)
 * This was one of the first tasks we wrote so it uses some deprecated patterns
 * You can tweak the event log pattern to restrict the amount of data this runs on, it will grab the most recent answer for each part of each problem for each student.
-* You can find the oddjob jar at https://github.com/jblomo/oddjob/tree/jars
+* You can find the source for building edx-analytics-hadoop-util.jar at https://github.com/edx/edx-analytics-hadoop-util.  
 
 ### Task
 
@@ -102,9 +102,14 @@ To load the historical enrollment events, you would need to first run:
 * This populates the map view in insights
 * This is also one of our older tasks
 * Finds the most recent event for every user and geolocates the IP address on the event
-* Requires a maxmind data file (country granularity) to be uploaded to HDFS or S3 (see the "geolocation" section of the config file)
-* This currently uses the student_courseenrollment table to figure out which users are enrolled in which courses, it should really be using the "course_enrollment" table computed by the enrollment and demographics related tasks.
+* This currently uses the student_courseenrollment table to figure out which users are enrolled in which courses. It should really be using the "course_enrollment" table computed by the enrollment and demographics related tasks.
 * This no longer supports a separate "user-country-output" parameter for intermediate data.  This is now written to a dated partition under "(warehouse_path)/last_country_of_user/".  
+* Requires a maxmind data file (country granularity) to be uploaded to HDFS or S3 (see the "geolocation" section of the config file).  Getting a data file could look like this:
+
+    wget http://geolite.maxmind.com/download/geoip/database/GeoLiteCountry/GeoIP.dat.gz 
+    gunzip GeoIP.dat.gz 
+    mv GeoIP.dat geo.dat 
+    hdfs dfs -put geo.dat /edx-analytics-pipeline/
 
 ### Task
 
@@ -180,6 +185,7 @@ Note that this does not use the "interval_start" configuration value, so specify
 * This uses more up-to-date patterns
 * Requires the following sections in config files: hive, database-export, database-import, map-reduce, event-logs, manifest, module-engagement
 * It is an incremental implementation, so it requires persistent storage of previous runs.  It also requires an initial load of historical data. 
+* Requires the availability of a separate ElasticSearch instance running 1.5.2.  This is different from the version that the LMS uses, which is still on 0.90.  
 
 ### History task
 
