@@ -106,10 +106,10 @@ To load the historical enrollment events, you would need to first run:
 * This no longer supports a separate "user-country-output" parameter for intermediate data.  This is now written to a dated partition under "(warehouse_path)/last_country_of_user/".  
 * Requires a maxmind data file (country granularity) to be uploaded to HDFS or S3 (see the "geolocation" section of the config file).  Getting a data file could look like this:
 
-`      wget http://geolite.maxmind.com/download/geoip/database/GeoLiteCountry/GeoIP.dat.gz `
-      `gunzip GeoIP.dat.gz `
-      `mv GeoIP.dat geo.dat `
-      `hdfs dfs -put geo.dat /edx-analytics-pipeline/`
+      wget http://geolite.maxmind.com/download/geoip/database/GeoLiteCountry/GeoIP.dat.gz 
+      gunzip GeoIP.dat.gz 
+      mv GeoIP.dat geo.dat 
+      hdfs dfs -put geo.dat /edx-analytics-pipeline/
 
 
 ### Task
